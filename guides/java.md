@@ -70,7 +70,7 @@ TreeMap<Integer, Integer> t = new TreeMap<>();
 t.ceilingKey(x); t.floorKey(x);
 ```
 
-## Stack / queue / heap
+## Stack / queue / heap (priority queue)
 
 ```java
 Deque<Integer> st = new ArrayDeque<>();
@@ -91,7 +91,7 @@ list.sort(Comparator.reverseOrder());
 int i = Arrays.binarySearch(a, x); // negative = not found
 ```
 
-## Graph
+## Graph (BFS)
 
 ```java
 List<List<Integer>> adj = new ArrayList<>();
@@ -108,7 +108,7 @@ while (!q.isEmpty()) {
 }
 ```
 
-## Memoization
+## Memoization (DP, recursion)
 
 ```java
 int solve(int i) {

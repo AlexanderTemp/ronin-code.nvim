@@ -8,7 +8,8 @@ local config = { dir = vim.fn.getcwd() }
 local state = {}
 
 function M.setup(opts)
-  config = vim.tbl_extend("force", config, opts or {})
+  -- A folder chosen in the home screen wins over the one in the configuration
+  config = vim.tbl_extend("force", config, opts or {}, store.settings())
   config.dir = vim.fs.normalize(config.dir)
 end
 
@@ -73,6 +74,15 @@ local function initial_text(lang, problem)
   return table.concat(lines, "\n") .. "\n"
 end
 
+local function open_solution(path)
+  if vim.bo.buftype == "terminal" then
+    vim.cmd("topleft vsplit")
+  end
+  vim.cmd.edit(vim.fn.fnameescape(path))
+  state.solution = path
+  open_terminal()
+end
+
 local function open_problem(lang, problem, site)
   if problem.mode == "leetcode" and not problem.snippets[lang.slug] then
     return warn("LeetCode does not offer this problem in " .. lang.name)
@@ -84,19 +94,21 @@ local function open_problem(lang, problem, site)
   if not exists then
     store.write(path, initial_text(lang, problem))
   end
-  local record = { mode = problem.mode, url = problem.url, meta = problem.meta, cases = problem.cases }
-  store.save(vim.uv.fs_realpath(path), record)
-  if vim.bo.buftype == "terminal" then
-    vim.cmd("topleft vsplit")
-  end
-  vim.cmd.edit(vim.fn.fnameescape(path))
-  state.solution = path
+  local real = vim.uv.fs_realpath(path)
+  store.save(real, {
+    mode = problem.mode,
+    title = problem.title,
+    url = problem.url,
+    meta = problem.meta,
+    cases = problem.cases,
+    solved = exists and store.load(real).solved or nil,
+  })
+  open_solution(path)
   if not exists then
     vim.fn.cursor(1, 1)
     vim.fn.search([[^\s\+$]], "c")
     vim.cmd("normal! $")
   end
-  open_terminal()
   vim.notify(("%s: %d test cases"):format(vim.fs.basename(path), #problem.cases))
 end
 
@@ -122,7 +134,7 @@ local function ask_link(lang)
   end)
 end
 
-function M.new()
+local function ask_language(done)
   vim.ui.select(langs.list, {
     prompt = "Language",
     format_item = function(lang)
@@ -136,8 +148,88 @@ function M.new()
     if #missing > 0 then
       return warn(("%s needs %s: %s"):format(lang.name, table.concat(missing, ", "), lang.install))
     end
-    ask_link(lang)
+    done(lang)
   end)
+end
+
+function M.new()
+  ask_language(ask_link)
+end
+
+function M.blank()
+  ask_language(function(lang)
+    open_problem(lang, { mode = "stdin", cases = {} })
+  end)
+end
+
+local function solutions()
+  local found = {}
+  for _, folder in ipairs({ "leetcode", "codeforces", "." }) do
+    local dir = vim.fs.normalize(vim.fs.joinpath(config.dir, folder))
+    for name, kind in vim.fs.dir(dir) do
+      if kind == "file" and name:match("^%d+%-") and langs.by_ext[vim.fn.fnamemodify(name, ":e")] then
+        local path = vim.fs.joinpath(dir, name)
+        local problem = store.load(vim.uv.fs_realpath(path))
+        found[#found + 1] = {
+          path = path,
+          solved = problem.solved,
+          label = vim.fs.normalize(vim.fs.joinpath(folder, name)),
+          title = problem.title or "",
+        }
+      end
+    end
+  end
+  return found
+end
+
+function M.problems()
+  local found = solutions()
+  if #found == 0 then
+    return warn("No problems yet in " .. config.dir)
+  end
+  vim.ui.select(found, {
+    prompt = "My problems",
+    format_item = function(item)
+      return ("%s %s  %s"):format(item.solved and "✓" or "·", item.label, item.title)
+    end,
+  }, function(item)
+    if item then
+      open_solution(item.path)
+    end
+  end)
+end
+
+function M.folder()
+  local options = { prompt = "Problems folder: ", default = config.dir, completion = "dir" }
+  vim.ui.input(options, function(answer)
+    if not answer or vim.trim(answer) == "" then
+      return
+    end
+    local dir = vim.fs.normalize(vim.fn.fnamemodify(vim.fs.normalize(vim.trim(answer)), ":p"))
+    if not pcall(vim.fn.mkdir, dir, "p") or vim.fn.isdirectory(dir) == 0 then
+      return warn("Cannot use this folder: " .. dir)
+    end
+    config.dir = dir
+    store.save_settings({ dir = dir })
+    if vim.bo.filetype == "ronin" then
+      M.home()
+    end
+  end)
+end
+
+function M.home()
+  local found = solutions()
+  local solved = #vim.tbl_filter(function(item)
+    return item.solved
+  end, found)
+  local folder = vim.fn.fnamemodify(config.dir, ":~")
+  require("ronin.home").open({
+    { key = "n", label = "New problem from a LeetCode or Codeforces link", action = M.new },
+    { key = "b", label = "Blank file", action = M.blank },
+    { key = "p", label = "My problems", action = M.problems },
+    { key = "g", label = "Syntax guides", action = M.guide },
+    { key = "f", label = "Problems folder: " .. folder, action = M.folder },
+  }, ("%d problems · %d solved · q closes"):format(#found, solved))
 end
 
 local function current_solution()
@@ -161,21 +253,20 @@ function M.run()
 end
 
 function M.guide()
-  if window_of(state.guide) then
-    return vim.api.nvim_win_close(window_of(state.guide), false)
+  local path = vim.bo.filetype ~= "ronin" and current_solution()
+  if path then
+    return require("ronin.guide").toggle(langs.by_ext[vim.fn.fnamemodify(path, ":e")])
   end
-  local path = current_solution()
-  if not path then
-    return warn("Open a solution first")
-  end
-  local code, terminal = vim.api.nvim_get_current_win(), window_of(state.terminal)
-  if terminal then
-    vim.api.nvim_set_current_win(terminal)
-  end
-  vim.cmd(terminal and "aboveleft split" or "botright vsplit")
-  vim.cmd.edit(vim.fn.fnameescape(("%s/guides/%s.md"):format(store.root, vim.fn.fnamemodify(path, ":e"))))
-  state.guide = vim.api.nvim_get_current_buf()
-  vim.api.nvim_set_current_win(code)
+  vim.ui.select(langs.list, {
+    prompt = "Syntax guide",
+    format_item = function(lang)
+      return lang.name
+    end,
+  }, function(lang)
+    if lang then
+      require("ronin.guide").toggle(lang)
+    end
+  end)
 end
 
 return M

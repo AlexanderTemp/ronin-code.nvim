@@ -64,7 +64,7 @@ multiset<int> ms;
 ms.erase(ms.find(x));        // removes one copy
 ```
 
-## Stack / queue / heap
+## Stack / queue / heap (priority queue)
 
 ```cpp
 stack<int> st;  st.push(x); st.top(); st.pop();
@@ -86,7 +86,7 @@ int i = lower_bound(v.begin(), v.end(), x) - v.begin(); // first >= x
 int j = upper_bound(v.begin(), v.end(), x) - v.begin(); // first > x
 ```
 
-## Graph
+## Graph (BFS)
 
 ```cpp
 vector<vector<int>> adj(n);
@@ -101,7 +101,7 @@ while (!q.empty()) {
 }
 ```
 
-## Memoization
+## Memoization (DP, recursion)
 
 ```cpp
 vector<int> memo(n + 1, -1);

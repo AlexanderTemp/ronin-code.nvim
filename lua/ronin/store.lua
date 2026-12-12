@@ -16,10 +16,23 @@ function M.write(path, text)
 end
 
 -- Test cases live outside the solutions folder, so each problem stays a single file
-local function problem_path(solution)
+local function data_path(name)
   local dir = vim.fs.joinpath(vim.fn.stdpath("data"), "ronin")
   vim.fn.mkdir(dir, "p")
-  return vim.fs.joinpath(dir, (solution:gsub("/", "%%")) .. ".json")
+  return vim.fs.joinpath(dir, name .. ".json")
+end
+
+local function problem_path(solution)
+  return data_path((solution:gsub("/", "%%")))
+end
+
+function M.save_settings(settings)
+  M.write(data_path("settings"), vim.json.encode(settings))
+end
+
+function M.settings()
+  local path = data_path("settings")
+  return vim.uv.fs_stat(path) and vim.json.decode(M.read(path)) or {}
 end
 
 function M.save(solution, problem)

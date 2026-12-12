@@ -65,7 +65,7 @@ var sorted = new SortedSet<int>();
 sorted.GetViewBetween(x, int.MaxValue).Min;
 ```
 
-## Stack / queue / heap
+## Stack / queue / heap (priority queue)
 
 ```csharp
 var st = new Stack<int>(); st.Push(x); st.Peek(); st.Pop();
@@ -85,7 +85,7 @@ var ordered = list.OrderBy(x => x.Age).ThenByDescending(x => x.Name).ToList();
 int i = Array.BinarySearch(a, x); // negative = not found
 ```
 
-## Graph
+## Graph (BFS)
 
 ```csharp
 var adj = new List<int>[n];
@@ -102,7 +102,7 @@ while (q.Count > 0) {
 }
 ```
 
-## Memoization
+## Memoization (DP, recursion)
 
 ```csharp
 var memo = new Dictionary<int, int>();

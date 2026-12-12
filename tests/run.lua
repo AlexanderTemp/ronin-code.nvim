@@ -17,6 +17,20 @@ equal(fetch.parse_url("https://leetcode.com/problems/two-sum/description/").slug
 equal(fetch.parse_url("https://evil.com/leetcode.com/problems/two-sum"), nil)
 equal(fetch.parse_url("https://leetcode.com.evil.com/problems/two-sum"), nil)
 
+-- Guide search: title matches first, every word required
+local guide = require("ronin.guide")
+local sections = guide.sections("# Go\n\n## Map / set\nheap[k]\n\n## Heap\nPush(h, x)\n")
+local function found(query)
+  return vim.tbl_map(function(section)
+    return section.title
+  end, (guide.filter(sections, query)))
+end
+equal(found(""), { "## map / set", "## heap" })
+equal(found("HEAP"), { "## heap", "## map / set" })
+equal(found("heap push"), { "## heap" })
+equal(found("("), { "## heap" })
+equal(found("zzz"), {})
+
 -- Verdicts
 equal(judge.compare_tokens("1  2\n", "1 2"), "ACCEPTED")
 equal(judge.compare_tokens("0.3333333", "0.33333334"), "ACCEPTED")

@@ -44,7 +44,9 @@ return {
   {
     "AlexanderTemp/ronin-code.nvim",
     opts = { dir = "~/Projects/algorithms-training" },
+    cmd = "Ronin",
     keys = {
+      { "<leader>oo", function() require("ronin").home() end, desc = "Ronin home" },
       { "<leader>on", function() require("ronin").new() end, desc = "New problem" },
       { "<leader>or", function() require("ronin").run() end, desc = "Run test cases" },
       { "<leader>og", function() require("ronin").guide() end, desc = "Toggle syntax guide" },
@@ -55,7 +57,7 @@ return {
 
 | Option | Default | Meaning |
 |---|---|---|
-| `dir` | current directory | root folder of the solutions |
+| `dir` | current directory | root folder of the solutions; a folder chosen in the home screen replaces it |
 
 ```text
 <dir>/
@@ -64,6 +66,19 @@ return {
 └── 1-scratch.py          blank files
 ```
 
+## Home
+
+`:Ronin` or `<leader>oo` opens the home screen. `nvim +Ronin` starts there directly.
+
+| Key | Action |
+|---|---|
+| `n` | new problem from a link |
+| `b` | blank file |
+| `p` | my problems; `✓` marks the ones whose samples all passed |
+| `g` | syntax guides |
+| `f` | change the problems folder (remembered) |
+| `q` | close |
+
 ## Usage
 
 1. `<leader>on`: choose a language and paste a link. A link in the clipboard is filled in; an empty one creates a blank file.
@@ -71,7 +86,7 @@ return {
    - Codeforces: the page opens in the browser. Press Ctrl+A and Ctrl+C there, then Enter in Neovim. The site must be in English.
 2. Write the solution.
 3. `<leader>or`: save and run every test case. `ronin-run <file>` does the same inside the terminal.
-4. `<leader>og`: show or hide the syntax guide.
+4. `<leader>og`: open the syntax guide in a floating window. Type to filter (`heap`, `map delete`), `Tab` enters the guide to copy code, `Ctrl-e` edits it, `Esc` closes.
 5. Submit on the website. For LeetCode, paste the code between `@leet start` and `@leet end`.
 
 - Files are named `<sequence>-<problem id>.<ext>`, numbered separately in each folder.

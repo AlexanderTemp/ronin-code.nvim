@@ -64,7 +64,7 @@ val seen = mutableSetOf<Pair<Int, Int>>()
 if (!seen.add(i to j)) {}     // already present
 ```
 
-## Stack / queue / heap
+## Stack / queue / heap (priority queue)
 
 ```kotlin
 val d = ArrayDeque<Int>()     // kotlin.collections
@@ -84,7 +84,7 @@ list.sortWith(compareBy({ it.first }, { -it.second }))
 list.binarySearch(x)          // negative = not found
 ```
 
-## Graph
+## Graph (BFS)
 
 ```kotlin
 val adj = Array(n) { mutableListOf<Int>() }
@@ -99,7 +99,7 @@ while (d.isNotEmpty()) {
 }
 ```
 
-## Memoization
+## Memoization (DP, recursion)
 
 ```kotlin
 val memo = IntArray(n + 1) { -1 }

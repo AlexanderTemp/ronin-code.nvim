@@ -68,7 +68,7 @@ seen.add((i, j))
 a & b; a | b; a - b
 ```
 
-## Stack / queue / heap
+## Stack / queue / heap (priority queue)
 
 ```python
 st.append(x); st.pop(); st[-1]
@@ -93,7 +93,7 @@ from bisect import bisect_left, bisect_right
 i = bisect_left(a, x)                 # first >= x
 ```
 
-## Graph
+## Graph (BFS)
 
 ```python
 adj = [[] for _ in range(n)]
@@ -110,7 +110,7 @@ while q:
             q.append(v)
 ```
 
-## Memoization
+## Memoization (DP, recursion)
 
 ```python
 from functools import cache

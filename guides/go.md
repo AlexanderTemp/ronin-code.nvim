@@ -81,7 +81,7 @@ x := q[0]
 q = q[1:]
 ```
 
-## Heap
+## Heap (priority queue)
 
 ```go
 type Heap []int
@@ -110,7 +110,7 @@ sort.Slice(a, func(i, j int) bool { return a[i] > a[j] })
 i := sort.SearchInts(a, x) // first a[i] >= x
 ```
 
-## Graph
+## Graph (BFS)
 
 ```go
 adj := make([][]int, n)
@@ -129,7 +129,7 @@ for q := []int{src}; len(q) > 0; q = q[1:] {
 }
 ```
 
-## Memoization
+## Memoization (DP, recursion)
 
 ```go
 var solve func(i int) int

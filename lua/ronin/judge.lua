@@ -194,6 +194,10 @@ function M.main(path)
     passed = passed + (judge_case(problem, lang, dir, index) and 1 or 0)
   end
   local all = passed == #problem.cases
+  if all and not problem.solved then
+    problem.solved = true
+    store.save(solution, problem)
+  end
   say(paint(all and "green" or "red", ("%d/%d passed"):format(passed, #problem.cases)))
   return all and 0 or 1
 end
