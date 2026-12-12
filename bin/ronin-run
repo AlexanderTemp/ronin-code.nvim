@@ -1,0 +1,4 @@
+#!/usr/bin/env -S nvim -l
+local root = vim.fs.dirname(vim.fs.dirname(vim.uv.fs_realpath(arg[0])))
+package.path = root .. "/lua/?.lua;" .. package.path
+os.exit(require("ronin.judge").main(arg[1]))
