@@ -46,16 +46,13 @@ return {
 }
 ```
 
-| Option | Default | Meaning |
-|---|---|---|
-| `dir` | `~/ronin` | root folder of the solutions, created when needed; a folder chosen in the home screen replaces it |
+## Quick start
 
-```text
-<dir>/
-├── codeforces/1-4A.cpp
-├── leetcode/1-1.go
-└── 1-scratch.py          blank files
-```
+1. Restart Neovim and run `:Ronin`.
+2. Press `n` to paste a LeetCode or Codeforces link, or `b` for a blank file.
+3. The first time, type the folder where you want to save your problems, for example `~/my-problems`. Ronin creates and remembers it.
+4. Choose a language and write your code.
+5. Press `<leader>or` to run it.
 
 ## Home
 
@@ -87,6 +84,17 @@ return {
 - Files are named `<sequence>-<problem id>.<ext>`, numbered separately in each folder.
 - Importing the same problem again opens the existing file.
 - Files without test cases run interactively.
+
+## Configuration
+
+Nothing is required. To set the folder in your configuration instead of being asked, use `opts = { dir = "~/my-problems" }`. A folder chosen in the home screen replaces it.
+
+```text
+~/my-problems/
+├── codeforces/1-4A.cpp
+├── leetcode/1-1.go
+└── 1-scratch.py          blank files
+```
 
 ## Verdicts
 

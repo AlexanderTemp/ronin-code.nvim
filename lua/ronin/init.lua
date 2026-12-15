@@ -4,13 +4,13 @@ local store = require("ronin.store")
 
 local M = {}
 
-local config = { dir = vim.fs.normalize("~/ronin") }
+local config = {}
 local state = {}
 
 function M.setup(opts)
   -- A folder chosen in the home screen wins over the one in the configuration
   config = vim.tbl_extend("force", config, opts or {}, store.settings())
-  config.dir = vim.fs.normalize(config.dir)
+  config.dir = config.dir and vim.fs.normalize(config.dir)
 end
 
 local function warn(message)
@@ -32,7 +32,9 @@ local function open_terminal()
   if alive then
     vim.api.nvim_win_set_buf(0, state.terminal)
   else
-    vim.fn.mkdir(config.dir, "p")
+    if config.dir then
+      vim.fn.mkdir(config.dir, "p")
+    end
     state.terminal = vim.api.nvim_create_buf(false, true)
     vim.api.nvim_win_set_buf(0, state.terminal)
     state.job = vim.fn.jobstart(vim.o.shell, {
@@ -153,18 +155,32 @@ local function ask_language(done)
   end)
 end
 
+local function with_folder(action)
+  if config.dir then
+    return action()
+  end
+  M.folder(action)
+end
+
 function M.new()
-  ask_language(ask_link)
+  with_folder(function()
+    ask_language(ask_link)
+  end)
 end
 
 function M.blank()
-  ask_language(function(lang)
-    open_problem(lang, { mode = "stdin", cases = {} })
+  with_folder(function()
+    ask_language(function(lang)
+      open_problem(lang, { mode = "stdin", cases = {} })
+    end)
   end)
 end
 
 local function solutions()
   local found = {}
+  if not config.dir then
+    return found
+  end
   for _, folder in ipairs({ "leetcode", "codeforces", "." }) do
     local dir = vim.fs.normalize(vim.fs.joinpath(config.dir, folder))
     for name, kind in vim.fs.dir(dir) do
@@ -186,7 +202,7 @@ end
 function M.problems()
   local found = solutions()
   if #found == 0 then
-    return warn("No problems yet in " .. config.dir)
+    return warn("No problems yet" .. (config.dir and " in " .. config.dir or ""))
   end
   vim.ui.select(found, {
     prompt = "My problems",
@@ -200,8 +216,9 @@ function M.problems()
   end)
 end
 
-function M.folder()
-  local options = { prompt = "Problems folder: ", default = config.dir, completion = "dir" }
+function M.folder(done)
+  local prompt = done and "Choose a folder to save all your problems: " or "Problems folder: "
+  local options = { prompt = prompt, default = config.dir or "", completion = "dir" }
   vim.ui.input(options, function(answer)
     if not answer or vim.trim(answer) == "" then
       return
@@ -215,6 +232,9 @@ function M.folder()
     if vim.bo.filetype == "ronin" then
       M.home()
     end
+    if done then
+      done()
+    end
   end)
 end
 
@@ -223,13 +243,15 @@ function M.home()
   local solved = #vim.tbl_filter(function(item)
     return item.solved
   end, found)
-  local folder = vim.fn.fnamemodify(config.dir, ":~")
+  local folder = config.dir and vim.fn.fnamemodify(config.dir, ":~") or "not set"
   require("ronin.home").open({
     { key = "n", label = "New problem from a LeetCode or Codeforces link", action = M.new },
     { key = "b", label = "Blank file", action = M.blank },
     { key = "p", label = "My problems", action = M.problems },
     { key = "g", label = "Syntax guides", action = M.guide },
-    { key = "f", label = "Problems folder: " .. folder, action = M.folder },
+    { key = "f", label = "Problems folder: " .. folder, action = function()
+      M.folder()
+    end },
   }, ("%d problems · %d solved · q closes"):format(#found, solved))
 end
 

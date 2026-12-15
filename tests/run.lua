@@ -1,5 +1,5 @@
 local root = vim.fs.dirname(vim.fs.dirname(vim.uv.fs_realpath(arg[0])))
-package.path = root .. "/lua/?.lua;" .. package.path
+package.path = root .. "/lua/?.lua;" .. root .. "/lua/?/init.lua;" .. package.path
 local tmp = vim.fn.tempname()
 vim.fn.mkdir(tmp, "p")
 vim.env.XDG_DATA_HOME, vim.env.XDG_CACHE_HOME = tmp .. "/data", tmp .. "/cache"
@@ -35,6 +35,24 @@ equal(found("zzz"), {})
 local rust = langs.by_ext.rs
 equal(rust.solve("reverseKGroup", "a1, a2"), "Solution::reverse_k_group(cp_arg(&mut a1), cp_arg(&mut a2));")
 equal(rust.solve("isNStraightHand", ""), "Solution::is_n_straight_hand();")
+
+-- The first problem asks for a folder, then continues with the language
+local ronin, input, select = require("ronin"), vim.ui.input, vim.ui.select
+local asked = {}
+vim.ui.input = function(_, done)
+  asked[#asked + 1] = "folder"
+  done(tmp .. "/problems")
+end
+vim.ui.select = function()
+  asked[#asked + 1] = "language"
+end
+ronin.setup({})
+ronin.new()
+ronin.blank()
+vim.ui.input, vim.ui.select = input, select
+equal(asked, { "folder", "language", "language" })
+equal(vim.fn.isdirectory(tmp .. "/problems"), 1)
+equal(store.settings().dir, vim.fs.normalize(tmp .. "/problems"))
 
 -- Verdicts
 equal(judge.compare_tokens("1  2\n", "1 2"), "ACCEPTED")
