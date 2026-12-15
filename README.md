@@ -8,17 +8,7 @@ Competitive programming in Neovim: pick a language, paste a Codeforces or LeetCo
 - Checks that the language toolchain is installed
 - Syntax guide for the current language, one key away
 
-```text
-┌──────────────────────────────────┬───────────────────────────┐
-│ // 1. Two Sum                    │ Case 1  ACCEPTED  1 ms    │
-│ package main                     │ Case 2  ACCEPTED  1 ms    │
-│                                  │ Case 3  WRONG  1 ms       │
-│ // @leet start                   │   input                   │
-│ func twoSum(nums []int, ...      │     [3,3]                 │
-│                                  │     6                     │
-│ // @leet end                     │ 2/3 passed                │
-└──────────────────────────────────┴───────────────────────────┘
-```
+![A LeetCode problem solved in Rust, with every sample accepted in the terminal](assets/solve.png)
 
 ## Requirements
 
@@ -30,6 +20,7 @@ Competitive programming in Neovim: pick a language, paste a Codeforces or LeetCo
 |---|---|
 | Go 1.22+ | `go` |
 | C++ 23 | `g++` |
+| Rust 1.85+ | `rustc` |
 | Python | `python3` |
 | Java 11+ | `java`, `javac` |
 | Kotlin | `kotlinc`, `java` |
@@ -43,7 +34,7 @@ With [lazy.nvim](https://github.com/folke/lazy.nvim), create `~/.config/nvim/lua
 return {
   {
     "AlexanderTemp/ronin-code.nvim",
-    opts = { dir = "~/Projects/algorithms-training" },
+    opts = {},
     cmd = "Ronin",
     keys = {
       { "<leader>oo", function() require("ronin").home() end, desc = "Ronin home" },
@@ -57,7 +48,7 @@ return {
 
 | Option | Default | Meaning |
 |---|---|---|
-| `dir` | current directory | root folder of the solutions; a folder chosen in the home screen replaces it |
+| `dir` | `~/ronin` | root folder of the solutions, created when needed; a folder chosen in the home screen replaces it |
 
 ```text
 <dir>/
@@ -67,6 +58,8 @@ return {
 ```
 
 ## Home
+
+![Home screen with the menu and the solved counter](assets/home.png)
 
 `:Ronin` or `<leader>oo` opens the home screen. `nvim +Ronin` starts there directly.
 
@@ -89,11 +82,15 @@ return {
 4. `<leader>og`: open the syntax guide in a floating window. Type to filter (`heap`, `map delete`), `Tab` enters the guide to copy code, `Ctrl-e` edits it, `Esc` closes.
 5. Submit on the website. For LeetCode, paste the code between `@leet start` and `@leet end`.
 
+![Rust syntax guide filtered by the word heap](assets/guide.png)
+
 - Files are named `<sequence>-<problem id>.<ext>`, numbered separately in each folder.
 - Importing the same problem again opens the existing file.
 - Files without test cases run interactively.
 
 ## Verdicts
+
+![Failed cases showing the input, the expected output and the received output](assets/verdicts.png)
 
 | Verdict | Meaning |
 |---|---|
@@ -116,7 +113,7 @@ return {
 - Only the sample test cases are available, not the hidden ones.
 - LeetCode problems with a custom judge, such as Linked List Cycle, must run on the website.
 - Premium LeetCode problems are not supported.
-- The editor may report `ListNode` and `TreeNode` as undefined; the runner provides them.
+- The editor may report `ListNode`, `TreeNode` and, in Rust, `Solution` as undefined; the runner provides them.
 
 ## Development
 

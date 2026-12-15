@@ -31,6 +31,11 @@ equal(found("heap push"), { "## heap" })
 equal(found("("), { "## heap" })
 equal(found("zzz"), {})
 
+-- Rust method names
+local rust = langs.by_ext.rs
+equal(rust.solve("reverseKGroup", "a1, a2"), "Solution::reverse_k_group(cp_arg(&mut a1), cp_arg(&mut a2));")
+equal(rust.solve("isNStraightHand", ""), "Solution::is_n_straight_hand();")
+
 -- Verdicts
 equal(judge.compare_tokens("1  2\n", "1 2"), "ACCEPTED")
 equal(judge.compare_tokens("0.3333333", "0.33333334"), "ACCEPTED")
@@ -103,6 +108,17 @@ local solutions = {
     fill = "class Solution { public: void fill(vector<char>& a) { a[0] = 'z'; } };",
     class = "class Box { vector<int> v; public: Box(vector<int>& v) : v(v) {} int get(int i) { return v[i]; }"
       .. " void put(int i, int x) { v[i] = x; } };",
+  },
+  rs = {
+    every = "impl Solution { pub fn every(a: Option<Box<ListNode>>, b: Vec<String>, c: Vec<Vec<char>>, d: f64, e: i64,"
+      .. " f: bool, g: Vec<Vec<i32>>) -> Vec<Vec<i32>> { g } }",
+    tree = "use std::rc::Rc;\nuse std::cell::RefCell;\nimpl Solution { pub fn tree(r: Option<Rc<RefCell<TreeNode>>>)"
+      .. " -> Option<Rc<RefCell<TreeNode>>> { r } }",
+    text = "impl Solution { pub fn text(a: Vec<String>) -> Vec<String> { a } }",
+    fill = "impl Solution { pub fn fill(a: &mut Vec<char>) { a[0] = 'z'; } }",
+    class = "struct Box { v: Vec<i32> }\nimpl Box { fn new(v: Vec<i32>) -> Self { Self { v } }"
+      .. " fn get(&self, i: i32) -> i32 { self.v[i as usize] }"
+      .. " fn put(&mut self, i: i32, x: i32) { self.v[i as usize] = x; } }",
   },
   py = {
     every = "class Solution:\n    def every(self, a: Optional[ListNode], b, c, d, e, f, g) -> List[List[int]]:\n        return g",

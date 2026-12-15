@@ -95,6 +95,25 @@ local csharp_type = type_names(
   wrap("IList<", ">")
 )
 
+local rust_type = type_names({
+  integer = "i32",
+  long = "i64",
+  double = "f64",
+  boolean = "bool",
+  character = "char",
+  string = "String",
+  listnode = "Option<std::boxed::Box<ListNode>>",
+  treenode = "Option<std::rc::Rc<std::cell::RefCell<TreeNode>>>",
+}, wrap("Vec<", ">"), wrap("Vec<", ">"))
+
+local function snake_case(name)
+  return (name:gsub("(%l)(%u)", "%1_%2"):gsub("(%d)(%u)", "%1_%2"):gsub("(%u)(%u%l)", "%1_%2"):lower())
+end
+
+local function rust_arguments(names)
+  return (names:gsub("[%w_]+", "cp_arg(&mut %0)"))
+end
+
 M.list = {
   language({
     name = "Go",
@@ -225,6 +244,71 @@ int main() {
     end,
     dispatch = function(index)
       return ('if (string(argv[1]) == "%d") cpCase%d();'):format(index, index)
+    end,
+  }),
+  language({
+    name = "Rust",
+    ext = "rs",
+    slug = "rust",
+    bins = { "rustc" },
+    install = "https://rustup.rs",
+    program = "solution.rs",
+    solution = "solution.rs",
+    runner = "runner.rs",
+    runtime = "runner.rs",
+    header = { "use std::collections::*;", "" },
+    template = [[
+use std::io::{self, Write};
+
+fn main() {
+    let input = io::read_to_string(io::stdin()).unwrap();
+    let mut input = input.split_ascii_whitespace();
+    let mut out = io::BufWriter::new(io::stdout().lock());
+
+    let n: i64 = input.next().unwrap().parse().unwrap();
+    
+    writeln!(out, "{n}").unwrap();
+}]],
+    build = function(_, leetcode)
+      local source = leetcode and "runner.rs" or "solution.rs"
+      return { "rustc", "--edition", "2024", "-O", "-C", "overflow-checks=on", "-o", "run", source }
+    end,
+    run = function(dir)
+      return { dir .. "/run" }
+    end,
+    null = "None",
+    string = wrap("String::from(", ")"),
+    declare = function(type_, name, value)
+      return ("let mut %s: %s = %s;"):format(name, rust_type(type_), value)
+    end,
+    sequence = function(_, items)
+      return "vec![" .. items .. "]"
+    end,
+    list = function(value, next_)
+      return ("Some(std::boxed::Box::new(ListNode { val: %s, next: %s }))"):format(value, next_)
+    end,
+    tree = function(value, left, right)
+      local node = ("TreeNode { val: %s, left: %s, right: %s }"):format(value, left, right)
+      return ("Some(std::rc::Rc::new(std::cell::RefCell::new(%s)))"):format(node)
+    end,
+    solve = function(name, arguments)
+      return ("Solution::%s(%s);"):format(snake_case(name), rust_arguments(arguments))
+    end,
+    construct = function(class, arguments)
+      return ("let mut obj = %s::new(%s);"):format(class, rust_arguments(arguments))
+    end,
+    method = function(name, arguments)
+      return ("obj.%s(%s);"):format(snake_case(name), rust_arguments(arguments))
+    end,
+    emit = function(expression)
+      return ("cp_out.push(%s.cp_show());"):format((expression:gsub(";$", "")))
+    end,
+    emit_null = 'cp_out.push("null".to_string());',
+    case = function(index, body)
+      return ("fn cp_case%d(cp_out: &mut Vec<String>) {\n    %s\n}"):format(index, body)
+    end,
+    dispatch = function(index)
+      return ('    Some("%d") => cp_case%d(&mut cp_out),'):format(index, index)
     end,
   }),
   language({

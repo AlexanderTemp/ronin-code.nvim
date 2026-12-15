@@ -4,7 +4,7 @@ local store = require("ronin.store")
 
 local M = {}
 
-local config = { dir = vim.fn.getcwd() }
+local config = { dir = vim.fs.normalize("~/ronin") }
 local state = {}
 
 function M.setup(opts)
@@ -32,6 +32,7 @@ local function open_terminal()
   if alive then
     vim.api.nvim_win_set_buf(0, state.terminal)
   else
+    vim.fn.mkdir(config.dir, "p")
     state.terminal = vim.api.nvim_create_buf(false, true)
     vim.api.nvim_win_set_buf(0, state.terminal)
     state.job = vim.fn.jobstart(vim.o.shell, {
